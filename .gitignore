@@ -1,0 +1,42 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Distribution / packaging. build/ also collects scratch output from scripts/ and
+# local render probes.
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Training output. Run artifacts are reproducible from config + seed, so they
+# are deliberately not versioned.
+runs/
+
+# Derived track geometry, cached by a hash of the mask plus the derivation parameters.
+# Rebuilt automatically in a few seconds; see neatcar.track.Track.from_config.
+.neatcar_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

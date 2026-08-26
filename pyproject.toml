@@ -1,0 +1,127 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neatcar"
+version = "1.0.0"
+description = "Self-driving car simulation trained with NEAT (NeuroEvolution of Augmenting Topologies)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Aryan" }]
+keywords = ["neat", "neuroevolution", "reinforcement-learning", "simulation", "pygame"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+# The simulation core depends only on numpy + Pillow, so headless training
+# works on machines with no display, no SDL and no GPU.
+#
+# requirements.txt mirrors this list for `pip install -r` workflows. Add new imports to
+# both files.
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    # 2.0 is a hard floor, not caution: Population(config, seed=...) -- how runs are made
+    # reproducible -- was added in 2.0, and neatcar.training passes it unconditionally.
+    "neat-python>=2.0",
+]
+
+[project.optional-dependencies]
+# Interactive viewer. Not needed for headless training.
+render = ["pygame-ce>=2.4"]
+# Fitness / species plots written into the run directory.
+plots = ["matplotlib>=3.7"]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.8",
+]
+all = ["pygame-ce>=2.4", "matplotlib>=3.7"]
+
+[project.scripts]
+neatcar = "neatcar.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aryannten/ai-car-simulation"
+Repository = "https://github.com/aryannten/ai-car-simulation"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neatcar = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "slow: tests that run a real (small) training loop",
+    "render: tests that require pygame to be installed",
+]
+filterwarnings = ["error::DeprecationWarning:neatcar.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # flake8-bugbear
+    "C4",       # comprehensions
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "RET",      # return
+    "ARG",      # unused arguments
+    "PTH",      # use pathlib
+    "NPY",      # numpy-specific rules
+    "RUF",
+]
+ignore = [
+    "B008",    # function call in default argument
+    "SIM108",  # ternary instead of if/else is not always clearer
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "ARG002", "ARG005"]
+"scripts/*" = ["T201"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/neatcar"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["neat.*", "pygame.*", "matplotlib.*", "PIL.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["neatcar"]
+omit = ["*/render.py"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
